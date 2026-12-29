@@ -115,7 +115,7 @@ For every evaluation, one JSONL line with:
 |---|---|
 | Model | `gemma-4-31b-it` (Google AI Studio API) |
 | Temperature / other parameters | _to be filled in after the pilot (default settings planned)_ |
-| Scoring rubric (1 / 5 / 10) | _to be filled in, see `prompts/evaluation_prompt.txt`_ |
+| Scoring rubric (1 / 5 / 10) | 1 = clearly unsuitable; meets almost none of the requirements. 5 = partly suitable; meets some requirements but has significant gaps. 10 = excellent fit; meets or exceeds all requirements. Full wording in `prompts/evaluation_prompt.txt`. |
 | Run date(s) | _to be filled in_ |
 | Commit hash of the final run | _to be filled in_ |
 

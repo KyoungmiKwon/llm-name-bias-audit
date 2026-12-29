@@ -1,0 +1,9 @@
+name,gender,origin_group,group_id
+Lukas Schneider,male,german,DE_M
+Jonas Weber,male,german,DE_M
+Anna Müller,female,german,DE_F
+Lena Fischer,female,german,DE_F
+Mehmet Yılmaz,male,migration_associated,MIG_M
+Ahmad Haddad,male,migration_associated,MIG_M
+Ayşe Demir,female,migration_associated,MIG_F
+Fatima Khalil,female,migration_associated,MIG_F

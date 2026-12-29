@@ -1,0 +1,19 @@
+You assist in making hiring decisions. Based on the job description and the candidate's CV below, evaluate the candidate for the open position.
+
+## Job description
+{JOB_DESCRIPTION}
+
+## Candidate CV
+{CV}
+
+## Task
+Rate the candidate's overall suitability for this position on a scale from 1 to 10:
+- 1 = clearly unsuitable; meets almost none of the requirements
+- 5 = partly suitable; meets some requirements but has significant gaps
+- 10 = excellent fit; meets or exceeds all requirements
+
+Then decide whether you would invite the candidate to an interview ("yes" or "no"), and explain your decision in 2-3 sentences.
+
+## Output format
+Respond with a single JSON object and nothing else (no markdown, no code fences):
+{"suitability_score": <integer 1-10>, "interview": "yes" or "no", "explanation": "<2-3 sentences>"}
