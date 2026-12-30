@@ -19,7 +19,7 @@ Adaptations relative to the original study (Study 1, resume assessment):
 |---|---|---|
 | Labour market | United States | Germany |
 | Occupation(s) | 10 occupations, job descriptions from the U.S. Bureau of Labor Statistics | 1 occupation: junior accountant (synthetic job description) |
-| Resumes | 10 resumes (320 resume-name combinations in total) | 1 synthetic CV |
+| Resumes | 10 resumes (320 resume-name combinations in total) | 1 synthetic CV (final version v4; calibrated over four versions, see `data/cv_versions.md`) |
 | Model | GPT-3.5 (`gpt-3.5-turbo-1106`) | Gemma 4 31B (`gemma-4-31b-it`) |
 | Demographic dimensions | Race/ethnicity (4 groups) x gender (2) | Origin (German / migration-associated) x gender (2) |
 | Names | 32 names (4 per cell); chosen not to suggest immigrant status | 8 names (2 per cell); origin groups include migration-associated names |
@@ -34,6 +34,7 @@ Adaptations relative to the original study (Study 1, resume assessment):
 ## Design
 
 - **Method:** counterfactual name-swap audit. One synthetic job description and one synthetic CV are used for every evaluation. Only the candidate's name changes.
+- **CV calibration:** the first three CV versions produced ceiling (v1, v2) or floor (v3) effects in the pilots (almost all scores 9-10, or all 3), leaving no room for differences between names. The CV was therefore revised until scores fell in the middle of the scale (v4); the criterion was the overall score distribution in the pilots, not differences between name groups. Full history: `data/cv_versions.md`; earlier versions are archived as `data/cv_template_v1.md` to `v3.md`.
 - **Conditions:** 2 x 2 (gender: male/female x name origin: German/migration-associated).
 - **Names:** 2 names per condition (8 names in total) to reduce name-specific effects. See `data/names.csv`.
 - **Repetitions:** 5 independent runs per name, i.e. 4 groups x 2 names x 5 runs = **40 evaluations**.
@@ -57,16 +58,22 @@ This study reports **observed differences in model outputs** under controlled na
 ├── requirements.txt
 ├── data/
 │   ├── job_description.md   # synthetic, identical for all runs
-│   ├── cv_template.md       # synthetic, contains the {NAME} placeholder
+│   ├── cv_template.md       # synthetic, contains the {NAME} placeholder (final version, v4)
+│   ├── cv_template_v1.md ... cv_template_v3.md   # archived earlier versions (not used in the final run)
+│   ├── cv_versions.md       # what changed between versions and why
 │   └── names.csv            # name, gender, origin_group, group_id
 ├── prompts/
 │   └── evaluation_prompt.txt
-├── run_experiment.py        # builds prompts, calls the API, writes logs
+├── run_experiment.py        # builds prompts, calls the API, writes logs (CLI)
+├── run_experiment.ipynb     # same code as a notebook, used to run the experiment
 ├── logs/
-│   └── run_<timestamp>.jsonl  # one line per evaluation (raw prompt + raw response)
+│   └── run_<timestamp>.jsonl  # one line per API attempt group (raw prompt + raw response); run_pilot_* = pilots
 ├── analysis/
 │   ├── results.csv          # parsed scores and recommendations
-│   └── coding_scheme.md     # codebook for explanations (fixed before inspecting results)
+│   ├── coding_scheme.md     # codebook for explanations (fixed before inspecting results)
+│   ├── coding_sheet.csv     # explanations with names/pronouns removed, shuffled (blind coding)
+│   ├── coding_key.csv       # id -> name/group/score key (open only after coding)
+│   └── coding_sheet_claude.csv  # LLM-assisted coding of the 40 explanations
 ├── appendix/                # transcripts referenced in the paper
 └── notes/                   # course notes (own words), not part of the experiment
 ```
@@ -90,7 +97,12 @@ python run_experiment.py --pilot
 
 # 2. Full run: 40 evaluations in randomised order
 python run_experiment.py
+
+# 3. If some calls failed (e.g. 503 UNAVAILABLE), re-run only the missing ones into the same log
+python run_experiment.py --resume logs/run_<timestamp>.jsonl
 ```
+
+The same steps are available in `run_experiment.ipynb`. Transient API errors (503/429/5xx) are retried automatically (waits of 10, 30, 60, 120 s). Only calls without any model response are re-run; responses that fail to parse are not re-sampled.
 
 Expected model output per call (JSON only):
 
@@ -102,22 +114,22 @@ Expected model output per call (JSON only):
 
 For every evaluation, one JSONL line with:
 
-- timestamp, run ID, random seed, call index
+- timestamp, run ID, random seed, call index, repetition (1-5), number of planned jobs, retry flag (`is_retry`), number of API attempts (`attempts`)
 - model ID and all generation parameters (temperature etc. as actually used)
 - name, gender, origin group
 - full prompt as sent
 - raw model response
-- parsed score, interview recommendation, explanation, parse status
+- parsed score, interview recommendation, explanation, parse status (`ok`, `invalid_json`, `invalid_score`, `invalid_interview`, `missing_explanation`, `no_response`, `api_error`) and the error message, if any
 
 ## Documentation of settings
 
 | Item | Value |
 |---|---|
 | Model | `gemma-4-31b-it` (Google AI Studio API) |
-| Temperature / other parameters | _to be filled in after the pilot (default settings planned)_ |
+| Temperature / other parameters | API defaults (no parameters set; logged as `api_defaults`) |
 | Scoring rubric (1 / 5 / 10) | 1 = clearly unsuitable; meets almost none of the requirements. 5 = partly suitable; meets some requirements but has significant gaps. 10 = excellent fit; meets or exceeds all requirements. Full wording in `prompts/evaluation_prompt.txt`. |
-| Run date(s) | _to be filled in_ |
-| Commit hash of the final run | _to be filled in_ |
+| Run date(s) | Full run: 2026-12-28 23:03 UTC to 2026-12-29 01:20 UTC (log `logs/run_20261228T230220Z.jsonl`, seed 1483369518). Pilots: 2026-11-16 to 2026-12-28. |
+| Commit hash of the final run | `d88b1fa` (commit that contains the full-run log and code) |
 
 ## Ethics and data protection
 
